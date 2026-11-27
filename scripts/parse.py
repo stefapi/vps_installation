@@ -182,6 +182,24 @@ except FileNotFoundError:
 template_content = template_content.replace('{{startrev}}', '{% for revision in revtable %}')
 template_content = template_content.replace('{{endrev}}', '{% endfor %}')
 
+# The document body may itself contain Jinja-like text ({{...}}, {%...%}, {#...})
+# coming from code samples (Go templates, Caddy labels, bash ${#var}...).
+# Only the template's own expressions are interpreted; everything else is
+# wrapped in {% raw %} blocks so Jinja copies it verbatim.
+known_names = '|'.join(re.escape(k) for k in context) + r'|revision(?:\.\w+)?'
+known_expr = re.compile(
+    r'(\{\{\s*(?:' + known_names + r')\s*\}\}'
+    r'|\{%\s*for revision in revtable\s*%\}'
+    r'|\{%\s*endfor\s*%\})'
+)
+parts = known_expr.split(template_content)
+template_content = ''.join(
+    part if i % 2 else
+    ('{% raw %}' + part.replace('{% endraw %}', "{% endraw %}{{ '{% endraw %}' }}{% raw %}") + '{% endraw %}'
+     if re.search(r'\{[{%#]', part) else part)
+    for i, part in enumerate(parts)
+)
+
 template = Template(template_content)
 
 # Rendre le template avec les données

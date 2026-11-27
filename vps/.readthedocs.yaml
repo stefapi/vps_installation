@@ -2,27 +2,20 @@
 # Read the Docs configuration file
 # See https://docs.readthedocs.io/en/stable/config-file/v2.html for details
 
-# Required
 version: 2
 
-# Set the OS, Python version and other tools you might need
 build:
-  os: ubuntu-lts-latest
+  os: ubuntu-24.04
   tools:
-    python: "latest"
+    python: "3.14"  # same version as the one used by pip-compile for requirements.txt
 
-
-# Build documentation in the docs/ directory with Sphinx
 sphinx:
   configuration: vps/conf.py
+  fail_on_warning: false
 
 python:
   install:
     - requirements: vps/requirements.txt
 
-# Build documentation with MkDocs
-#mkdocs:
-#  configuration: mkdocs.yml
-
-# Optionally build your docs in additional formats such as PDF and ePub
+# Additional formats: PDF, ePub and zipped HTML
 formats: all
